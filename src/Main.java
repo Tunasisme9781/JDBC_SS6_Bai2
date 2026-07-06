@@ -1,138 +1,125 @@
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        double[] diemSV = new double[0]; // Mảng ban đầu rỗng
+
+        // Khởi tạo các biến lưu thông tin người dùng (Ban đầu để trống)
+        String hoTen = "";
+        String email = "";
+        String soDienThoai = "";
+        String matKhau = "";
+
+        // Định nghĩa các biểu thức Regex mẫu
+        // 1. Email: chữ_số@chữ_số.chữ_số (Ví dụ: abc@gmail.com)
+        String emailRegex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$";
+
+        // 2. Số điện thoại VN: Bắt đầu bằng 0, theo sau là 9 chữ số nữa (Tổng 10 số). Ví dụ các đầu số: 03, 05, 07, 08, 09
+        String sdtRegex = "^0[35789]\\d{8}$";
+
+        // 3. Mật khẩu: Ít nhất 8 ký tự, chứa ít nhất: 1 chữ hoa, 1 chữ thường, 1 chữ số, 1 ký tự đặc biệt
+        String matKhauRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+
         int choice;
 
         do {
-            System.out.println("\n******************QUẢN LÝ ĐIỂM SV******************");
-            System.out.println("1. Nhập danh sách điểm sinh viên");
-            System.out.println("2. In danh sách điểm");
-            System.out.println("3. Tính điểm trung bình của các sinh viên");
-            System.out.println("4. Tìm điểm cao nhất và thấp nhất");
-            System.out.println("5. Đếm số lượng sinh viên đạt và trượt");
-            System.out.println("6. Sắp xếp điểm tăng dần");
-            System.out.println("7. Thống kê số lượng sinh viên giỏi và xuất sắc");
-            System.out.println("8. Thoát");
+            System.out.println("\n***************** QUẢN LÝ NGƯỜI DÙNG *****************");
+            System.out.println("1. Nhập thông tin người dùng");
+            System.out.println("2. Chuẩn hóa họ tên");
+            System.out.println("3. Kiểm tra email hợp lệ");
+            System.out.println("4. Kiểm tra số điện thoại hợp lệ");
+            System.out.println("5. Kiểm tra mật khẩu hợp lệ");
+            System.out.println("6. Thoát");
             System.out.print("Lựa chọn của bạn: ");
 
             choice = scanner.nextInt();
+            scanner.nextLine(); // Đọc bỏ dòng trống sau khi nhập số
 
             switch (choice) {
                 case 1:
-                    System.out.print("Nhập số lượng sinh viên: ");
-                    int n = scanner.nextInt();
-                    diemSV = new double[n];
-                    for (int i = 0; i < n; i++) {
-                        while (true) {
-                            System.out.print("Nhập điểm cho sinh viên thứ " + (i + 1) + " (0 - 10): ");
-                            double diem = scanner.nextDouble();
-                            if (diem >= 0 && diem <= 10) {
-                                diemSV[i] = diem;
-                                break;
-                            } else {
-                                System.out.println("Điểm không hợp lệ! Vui lòng nhập lại.");
-                            }
-                        }
-                    }
-                    System.out.println("Nhập danh sách điểm thành công!");
+                    System.out.print("Nhập họ và tên: ");
+                    hoTen = scanner.nextLine();
+                    System.out.print("Nhập email: ");
+                    email = scanner.nextLine();
+                    System.out.print("Nhập số điện thoại: ");
+                    soDienThoai = scanner.nextLine();
+                    System.out.print("Nhập mật khẩu: ");
+                    matKhau = scanner.nextLine();
+                    System.out.println("=> Đã lưu thông tin tạm thời!");
                     break;
 
                 case 2:
-                    if (diemSV.length == 0) {
-                        System.out.println("Danh sách trống. Vui lòng nhập điểm trước!");
+                    if (hoTen.isEmpty()) {
+                        System.out.println("Chưa có thông tin họ tên. Hãy nhập ở chức năng 1!");
                     } else {
-                        System.out.println("--- DANH SÁCH ĐIỂM SINH VIÊN ---");
-                        for (int i = 0; i < diemSV.length; i++) {
-                            System.out.printf("Sinh viên %d: %.2f\n", (i + 1), diemSV[i]);
+                        // Tiến hành chuẩn hóa chuỗi
+                        String trimmed = hoTen.trim(); // Xóa khoảng trắng thừa ở 2 đầu
+                        String[] words = trimmed.split("\\s+"); // Tách các từ bởi 1 hoặc nhiều khoảng trắng
+                        StringBuilder sb = new StringBuilder();
+
+                        for (String word : words) {
+                            if (!word.isEmpty()) {
+                                // Viết hoa chữ cái đầu, viết thường các chữ cái sau
+                                String head = word.substring(0, 1).toUpperCase();
+                                String tail = word.substring(1).toLowerCase();
+                                sb.append(head).append(tail).append(" ");
+                            }
                         }
+                        hoTen = sb.toString().trim(); // Cập nhật lại họ tên đã chuẩn hóa
+                        System.out.println("Họ tên sau khi chuẩn hóa: " + hoTen);
                     }
                     break;
 
                 case 3:
-                    if (diemSV.length == 0) {
-                        System.out.println("Danh sách trống!");
+                    if (email.isEmpty()) {
+                        System.out.println("Chưa nhập email!");
                     } else {
-                        double tong = 0;
-                        for (double diem : diemSV) {
-                            tong += diem;
+                        boolean isValidEmail = Pattern.matches(emailRegex, email);
+                        if (isValidEmail) {
+                            System.out.println("Email '" + email + "' HỢP LỆ.");
+                        } else {
+                            System.out.println("Email KHÔNG hợp lệ! Định dạng đúng ví dụ: example@domain.com");
                         }
-                        double dtb = tong / diemSV.length;
-                        System.out.printf("Điểm trung bình của các sinh viên là: %.2f\n", dtb);
                     }
                     break;
 
                 case 4:
-                    if (diemSV.length == 0) {
-                        System.out.println("Danh sách trống!");
+                    if (soDienThoai.isEmpty()) {
+                        System.out.println("Chưa nhập số điện thoại!");
                     } else {
-                        double max = diemSV[0];
-                        double min = diemSV[0];
-                        for (double diem : diemSV) {
-                            if (diem > max) max = diem;
-                            if (diem < min) min = diem;
+                        boolean isValidSdt = Pattern.matches(sdtRegex, soDienThoai);
+                        if (isValidSdt) {
+                            System.out.println("Số điện thoại '" + soDienThoai + "' HỢP LỆ.");
+                        } else {
+                            System.out.println("Số điện thoại KHÔNG hợp lệ! Phải gồm 10 chữ số và bắt đầu bằng đầu số di động VN (03, 05, 07, 08, 09...)");
                         }
-                        System.out.printf("Điểm cao nhất: %.2f\n", max);
-                        System.out.printf("Điểm thấp nhất: %.2f\n", min);
                     }
                     break;
 
                 case 5:
-                    if (diemSV.length == 0) {
-                        System.out.println("Danh sách trống!");
+                    if (matKhau.isEmpty()) {
+                        System.out.println("Chưa nhập mật khẩu!");
                     } else {
-                        int dat = 0, truot = 0;
-                        for (double diem : diemSV) {
-                            if (diem >= 5) dat++;
-                            else truot++;
+                        boolean isValidMk = Pattern.matches(matKhauRegex, matKhau);
+                        if (isValidMk) {
+                            System.out.println("Mật khẩu HỢP LỆ.");
+                        } else {
+                            System.out.println("Mật khẩu KHÔNG hợp lệ!");
+                            System.out.println("- Phải có tối thiểu 8 ký tự.");
+                            System.out.println("- Phải chứa ít nhất 1 chữ HOÁ, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (@, $, !, %, *, ?, &).");
                         }
-                        System.out.println("Số lượng sinh viên đạt (>= 5): " + dat);
-                        System.out.println("Số lượng sinh viên trượt (< 5): " + truot);
                     }
                     break;
 
                 case 6:
-                    if (diemSV.length == 0) {
-                        System.out.println("Danh sách trống!");
-                    } else {
-                        // Thuật toán sắp xếp nổi bọt (Bubble Sort) để tăng dần
-                        for (int i = 0; i < diemSV.length - 1; i++) {
-                            for (int j = 0; j < diemSV.length - i - 1; j++) {
-                                if (diemSV[j] > diemSV[j + 1]) {
-                                    double temp = diemSV[j];
-                                    diemSV[j] = diemSV[j + 1];
-                                    diemSV[j + 1] = temp;
-                                }
-                            }
-                        }
-                        System.out.println("Đã sắp xếp điểm tăng dần. Hãy chọn chức năng 2 để xem kết quả.");
-                    }
-                    break;
-
-                case 7:
-                    if (diemSV.length == 0) {
-                        System.out.println("Danh sách trống!");
-                    } else {
-                        int gioiXuatSac = 0;
-                        for (double diem : diemSV) {
-                            if (diem >= 8) {
-                                gioiXuatSac++;
-                            }
-                        }
-                        System.out.println("Số lượng sinh viên Giỏi và Xuất sắc (>= 8): " + gioiXuatSac);
-                    }
-                    break;
-
-                case 8:
-                    System.out.println("Cảm ơn bạn đã sử dụng chương trình! Tạm biệt.");
+                    System.out.println("Tạm biệt!");
                     break;
 
                 default:
-                    System.out.println("Lựa chọn không hợp lệ! Vui lòng chọn lại từ 1 đến 8.");
+                    System.out.println("Lựa chọn không hợp lệ! Vui lòng chọn từ 1 đến 6.");
             }
-        } while (choice != 8);
+        } while (choice != 6);
 
         scanner.close();
     }
