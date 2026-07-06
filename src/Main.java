@@ -1,40 +1,31 @@
+import java.util.Random;
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
 
-        long startTime;
-        long endTime;
+        System.out.print("Nhập độ dài chuỗi (1 - 1000): ");
+        int n = scanner.nextInt();
 
-        // String
-        startTime = System.currentTimeMillis();
-
-        String str = "Hello";
-        for (int i = 0; i < 1_000_000; i++) {
-            str += " World";
+        if (n < 1 || n > 1000) {
+            System.out.println("Độ dài không hợp lệ!");
+            return;
         }
 
-        endTime = System.currentTimeMillis();
-        System.out.println("String: " + (endTime - startTime) + " ms");
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-        // StringBuilder
-        startTime = System.currentTimeMillis();
+        StringBuilder result = new StringBuilder();
 
-        StringBuilder sb = new StringBuilder("Hello");
-        for (int i = 0; i < 1_000_000; i++) {
-            sb.append(" World");
+        for (int i = 0; i < n; i++) {
+            int index = random.nextInt(characters.length());
+            result.append(characters.charAt(index));
         }
 
-        endTime = System.currentTimeMillis();
-        System.out.println("StringBuilder: " + (endTime - startTime) + " ms");
+        System.out.println("Chuỗi ngẫu nhiên:");
+        System.out.println(result);
 
-        // StringBuffer
-        startTime = System.currentTimeMillis();
-
-        StringBuffer sbf = new StringBuffer("Hello");
-        for (int i = 0; i < 1_000_000; i++) {
-            sbf.append(" World");
-        }
-
-        endTime = System.currentTimeMillis();
-        System.out.println("StringBuffer: " + (endTime - startTime) + " ms");
+        scanner.close();
     }
 }
